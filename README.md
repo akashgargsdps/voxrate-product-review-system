@@ -1,4 +1,8 @@
-# Product Review & Rating System (Voice + Text)
+# VoxRate AI — Product Review & 5-Star Rating System (Voice + Text)
+
+**Live App:** [https://voxrate-review-system.vercel.app/](https://voxrate-review-system.vercel.app/)
+
+> **Origin (2017–2018 College Project):** Originally built during college in **July 2017** (`2017–18`) as a Python/Flask Speech Sentiment Analyser by **Lazy Boyz**, and later modernized into **VoxRate AI** with browser-based Web Audio recording, automatic 5-star product rating conversion, a Tailwind CSS UI, and cloud deployment on Vercel.
 
 A Flask web application that lets users review **any product** using **voice** or **text** and automatically generates an overall **star rating out of 5** (`1.0` to `5.0`) using **VADER** sentiment analysis (`vaderSentiment`).
 
@@ -14,8 +18,8 @@ A Flask web application that lets users review **any product** using **voice** o
 ## Features
 
 - **Text Product Reviews (`/`, `/analyze`, `POST /api/analyze-text`)**: Enter any product name and review text (with sample chips and per-sentence breakdown).
-- **Voice Product Reviews (`/process`, `POST /api/analyze-audio`, `/my-link/`)**: Browser WAV recorder with live mic meter, 8s cap, **Stop & Rate / 5**, auto-stop on silence, and bounded server-mic fallback.
-- **Product Ratings Overview & Review Feed (`GET/DELETE /api/reviews`)**: Persists reviews in `reviews.json`, aggregates average rating out of 5 per product, and lets users filter or remove reviews.
+- **Voice Product Reviews (`/process`, `POST /api/analyze-audio`, `/my-link/`)**: Browser WAV recorder with live 24-bar waveform visualizer, 8s cap, **Stop & Rate / 5**, auto-stop on silence, and bounded server-mic fallback.
+- **Product Ratings Overview & Review Feed (`GET/DELETE /api/reviews`)**: Aggregates average rating out of 5 per product and lets users filter or remove reviews.
 
 ## Setup & Running Locally
 
