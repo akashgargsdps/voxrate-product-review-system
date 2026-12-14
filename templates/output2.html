@@ -1,0 +1,191 @@
+{% macro star_row(rating, prefix, size_cls='h-6 w-6') %}
+<div class="inline-flex items-center gap-1" aria-label="{{ rating }} out of 5 stars">
+	{% for i in range(1, 6) %}
+		{% set raw_fill = ((rating - (i - 1)) * 100) | round(0, 'floor') | int %}
+		{% set pct = [0, [100, raw_fill] | min] | max %}
+		<svg viewBox="0 0 24 24" class="{{ size_cls }}">
+			<defs>
+				<linearGradient id="{{ prefix }}-{{ i }}">
+					<stop offset="{{ pct }}%" stop-color="#facc15" />
+					<stop offset="{{ pct }}%" stop-color="#334155" />
+				</linearGradient>
+			</defs>
+			<path fill="url(#{{ prefix }}-{{ i }})" d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z"/>
+		</svg>
+	{% endfor %}
+</div>
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Review Rating &mdash; VoxRate AI</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style/style.css') }}" />
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30">
+<div class="relative min-h-screen flex flex-col bg-grid-pattern overflow-x-hidden">
+	<div class="pointer-events-none fixed inset-x-0 top-0 -z-10 h-96 bg-gradient-to-b from-indigo-500/15 via-sky-500/10 to-transparent blur-3xl"></div>
+
+	<header class="sticky top-0 z-30 border-b border-white/10 bg-slate-950/80 backdrop-blur-xl">
+		<div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
+			<a href="{{ url_for('index') }}" class="flex items-center gap-2.5">
+				<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-600 shadow-md shadow-sky-500/20">
+					<svg viewBox="0 0 24 24" class="h-4 w-4 text-white" fill="currentColor">
+						<path d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z"/>
+					</svg>
+				</span>
+				<div class="flex items-baseline gap-2">
+					<span class="text-sm font-extrabold tracking-tight text-white">VoxRate <span class="text-sky-400">AI</span></span>
+					<span class="hidden text-[11px] font-medium text-slate-400 sm:inline">5-Star Voice &amp; Text Reviews</span>
+				</div>
+			</a>
+
+			<nav class="flex items-center gap-1.5 rounded-full border border-white/10 bg-slate-900/80 p-1">
+				<a href="{{ url_for('index') }}" class="rounded-full px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">Overview</a>
+				<a href="{{ url_for('process_page') }}" class="rounded-full px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">Voice Studio</a>
+				<a href="{{ url_for('developers') }}" class="rounded-full px-4 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-white/10 hover:text-white">Team</a>
+			</nav>
+		</div>
+	</header>
+
+	<main class="mx-auto w-full max-w-3xl flex-1 px-4 py-5 sm:px-6">
+		<section class="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-2xl backdrop-blur-xl sm:p-6">
+			{% if error %}
+				<div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-5 text-sm text-rose-200">
+					<div class="mb-1 font-bold text-rose-300">Unable to Complete Rating</div>
+					{{ error }}
+				</div>
+			{% else %}
+				<!-- Top Header & Big Rating Scorecard -->
+				<div class="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 sm:flex-row sm:items-center">
+					<div>
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="rounded-full bg-sky-500/15 px-3 py-1 text-xs font-semibold text-sky-300 ring-1 ring-sky-400/30">{{ product_name }}</span>
+							{% if tone == 'positive' %}
+							<span class="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">{{ sentiment_label }}</span>
+							{% elif tone == 'negative' %}
+							<span class="rounded-full bg-rose-500/15 px-3 py-1 text-xs font-semibold text-rose-300 ring-1 ring-rose-400/30">{{ sentiment_label }}</span>
+							{% else %}
+							<span class="rounded-full bg-slate-500/20 px-3 py-1 text-xs font-semibold text-slate-200 ring-1 ring-slate-400/30">{{ sentiment_label }}</span>
+							{% endif %}
+							<span class="rounded-full bg-white/5 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-slate-400">{{ source }}</span>
+						</div>
+
+						{% if product_summary %}
+						<p class="mt-2.5 text-xs text-slate-400">
+							Product Average: <span class="font-semibold text-slate-200">{{ product_summary.avg_rating }} / 5</span> across {{ product_summary.review_count }} {{ "review" if product_summary.review_count == 1 else "reviews" }}
+						</p>
+						{% endif %}
+					</div>
+
+					<div class="flex flex-col items-start rounded-2xl border border-amber-400/30 bg-amber-400/10 px-5 py-3 sm:items-end">
+						<div class="flex items-baseline gap-1.5">
+							<span class="text-3xl font-extrabold text-amber-300">{{ rating }}</span>
+							<span class="text-sm font-bold text-amber-200/80">/ 5</span>
+						</div>
+						<div class="mt-1">
+							{{ star_row(rating, 'out', 'h-5 w-5') }}
+						</div>
+					</div>
+				</div>
+
+				<!-- Review Text Quote -->
+				<blockquote class="mt-6 rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-base leading-relaxed text-slate-100">
+					"{{ sentence }}"
+				</blockquote>
+
+				{% if scores %}
+				{% set pos_pct = (scores['pos'] * 100) | round(1) %}
+				{% set neu_pct = (scores['neu'] * 100) | round(1) %}
+				{% set neg_pct = (scores['neg'] * 100) | round(1) %}
+				{% set polarity_pos = (((scores['compound'] + 1) / 2) * 100) | round(1) %}
+
+				<!-- Polarity Meter + Breakdown -->
+				<div class="mt-6 grid gap-6 sm:grid-cols-2">
+					<div class="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+						<div class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Sentiment Composition</div>
+						<div class="space-y-3 text-xs">
+							<div class="grid grid-cols-[62px_1fr_42px] items-center gap-2.5">
+								<span class="text-slate-300">Positive</span>
+								<div class="h-2 overflow-hidden rounded-full bg-slate-800"><div class="h-full rounded-full bg-emerald-400" style="width: {{ pos_pct }}%"></div></div>
+								<span class="text-right font-semibold text-slate-200">{{ pos_pct }}%</span>
+							</div>
+							<div class="grid grid-cols-[62px_1fr_42px] items-center gap-2.5">
+								<span class="text-slate-300">Neutral</span>
+								<div class="h-2 overflow-hidden rounded-full bg-slate-800"><div class="h-full rounded-full bg-slate-400" style="width: {{ neu_pct }}%"></div></div>
+								<span class="text-right font-semibold text-slate-200">{{ neu_pct }}%</span>
+							</div>
+							<div class="grid grid-cols-[62px_1fr_42px] items-center gap-2.5">
+								<span class="text-slate-300">Negative</span>
+								<div class="h-2 overflow-hidden rounded-full bg-slate-800"><div class="h-full rounded-full bg-rose-400" style="width: {{ neg_pct }}%"></div></div>
+								<span class="text-right font-semibold text-slate-200">{{ neg_pct }}%</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="flex flex-col justify-between rounded-2xl border border-white/10 bg-slate-950/50 p-4">
+						<div class="flex items-center justify-between">
+							<span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Compound Polarity</span>
+							<span class="rounded-full bg-white/10 px-2.5 py-0.5 font-mono text-xs font-bold text-white">{{ scores['compound'] }}</span>
+						</div>
+						<div class="my-4">
+							<div class="relative h-3 rounded-full bg-gradient-to-r from-rose-500 via-slate-400 to-emerald-400">
+								<div class="absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-950 bg-white shadow-md" style="left: {{ polarity_pos }}%"></div>
+							</div>
+							<div class="mt-2 flex justify-between text-[11px] text-slate-500">
+								<span>-1.0 (1★)</span>
+								<span>0.0 (3★)</span>
+								<span>+1.0 (5★)</span>
+							</div>
+						</div>
+					</div>
+				</div>
+				{% endif %}
+
+				{% if sentence_breakdown %}
+				<div class="mt-6 border-t border-white/10 pt-5">
+					<h3 class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Sentence-by-Sentence Breakdown</h3>
+					<div class="space-y-2">
+						{% for item in sentence_breakdown %}
+						<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/5 bg-slate-950/50 px-3.5 py-2.5 text-sm">
+							<span class="text-slate-200">{{ item.text }}</span>
+							{% if item.tone == 'positive' %}
+							<span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-400/30">{{ item.rating }}/5 &middot; {{ item.label }}</span>
+							{% elif item.tone == 'negative' %}
+							<span class="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-semibold text-rose-300 ring-1 ring-rose-400/30">{{ item.rating }}/5 &middot; {{ item.label }}</span>
+							{% else %}
+							<span class="rounded-full bg-slate-500/20 px-2.5 py-0.5 text-xs font-semibold text-slate-300 ring-1 ring-slate-400/30">{{ item.rating }}/5 &middot; {{ item.label }}</span>
+							{% endif %}
+						</div>
+						{% endfor %}
+					</div>
+				</div>
+				{% endif %}
+
+				<details class="mt-5 rounded-xl border border-white/10 bg-slate-950/40 px-4 py-2.5 text-xs text-slate-400">
+					<summary class="cursor-pointer font-semibold text-slate-300">Raw VADER Output</summary>
+					<p class="mt-2 break-all font-mono text-[11px] text-slate-400">{{ value }}</p>
+				</details>
+			{% endif %}
+
+			<div class="mt-7 flex flex-wrap gap-3">
+				<a href="{{ url_for('process_page', product=product_name) }}" class="inline-flex items-center rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-sky-500/20 transition hover:from-sky-400 hover:to-indigo-500">Record Voice Review</a>
+				{% if product_name %}
+				<a href="{{ url_for('index', product=product_name) }}" class="inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10">View {{ product_name }} Reviews</a>
+				{% endif %}
+				<a href="{{ url_for('index') }}" class="inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10">Back Home</a>
+			</div>
+		</section>
+	</main>
+
+	<footer class="border-t border-white/10 bg-slate-950/80 py-2.5 text-center text-[11px] text-slate-500">
+		VoxRate AI &middot; Built by <a href="{{ url_for('developers') }}" class="font-semibold text-sky-400 hover:underline">LAZY BOYZ</a>
+	</footer>
+</div>
+</body>
+</html>

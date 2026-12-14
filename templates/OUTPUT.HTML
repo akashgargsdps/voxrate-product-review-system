@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<title>Output - Sentiment Analyser</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='style/style.css') }}" />
+</head>
+<body>
+<div class="container">
+	<div class="header-bar">
+		<div class="header-logo">
+			<center>
+				<a href="{{ url_for('index') }}">SENTIMENT ANALYSER</a>
+			</center>
+		</div>
+	</div>
+
+	<center>
+		<div class="mypage">
+			<h1>&nbsp;&nbsp;OUTPUT IS</h1>
+			<p>{{ value }}</p>
+		</div>
+	</center>
+</div>
+<center>
+	<footer id="footer" class="text-center">
+		<div class="container">
+			<div class="row">
+				<div class="col-lg-12">
+					<div class="copyright">
+						<p>Theme by <a href="{{ url_for('developers') }}">AKASH GARG</a> Developed by <a href="{{ url_for('developers') }}">AKASH GARG</a></p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</footer>
+</center>
+</body>
+</html>

@@ -1,0 +1,97 @@
+@font-face {
+	font-family: MANIFESTO;
+	src: url('../fonts/MANIFESTO.ttf');
+}
+
+:root {
+	color-scheme: dark;
+}
+
+body {
+	font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	background-color: #060913;
+}
+
+.font-display {
+	font-family: MANIFESTO, "Plus Jakarta Sans", sans-serif;
+}
+
+/* Subtle dot-grid background */
+.bg-grid-pattern {
+	background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+	background-size: 24px 24px;
+}
+
+/* Pulsing mic rings */
+@keyframes pulse-ring {
+	0% {
+		transform: scale(0.92);
+		opacity: 0.7;
+	}
+	70% {
+		transform: scale(1.28);
+		opacity: 0;
+	}
+	100% {
+		transform: scale(1.28);
+		opacity: 0;
+	}
+}
+
+.mic-pulse-active::before,
+.mic-pulse-active::after {
+	content: "";
+	position: absolute;
+	inset: -10px;
+	border-radius: 9999px;
+	border: 2px solid rgba(56, 189, 248, 0.65);
+	animation: pulse-ring 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+	pointer-events: none;
+}
+
+.mic-pulse-active::after {
+	animation-delay: 0.9s;
+}
+
+/* Live audio waveform bars */
+.wave-bars {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	height: 56px;
+}
+
+.wave-bar {
+	width: 5px;
+	height: 8px;
+	border-radius: 9999px;
+	background: linear-gradient(180deg, #38bdf8, #6366f1);
+	transition: height 90ms ease-out, opacity 120ms ease;
+	opacity: 0.45;
+}
+
+.wave-bars.listening .wave-bar {
+	opacity: 1;
+}
+
+/* Smooth bar width animations */
+.score-bar-fill {
+	transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+::-webkit-scrollbar-track {
+	background: #0b1120;
+}
+::-webkit-scrollbar-thumb {
+	background: #334155;
+	border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+	background: #475569;
+}
