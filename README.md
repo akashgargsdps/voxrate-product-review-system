@@ -2,7 +2,7 @@
 
 **Live App:** [https://voxrate-review-system.vercel.app/](https://voxrate-review-system.vercel.app/)
 
-> **Origin (2017–2018 College Project):** Originally built during college in **July 2017** (`2017–18`) as a Python/Flask Speech Sentiment Analyser by **Lazy Boyz**, and later modernized into **VoxRate AI** with browser-based Web Audio recording, automatic 5-star product rating conversion, a Tailwind CSS UI, and cloud deployment on Vercel.
+> **Origin (2017–2018 College Project):** Originally built during college in **July 2017** (`2017–18`) as a Python/Flask Speech Sentiment Analyser, and later modernized into **VoxRate AI** with browser-based Web Audio recording, automatic 5-star product rating conversion, a Tailwind CSS UI, and cloud deployment on Vercel.
 
 A Flask web application that lets users review **any product** using **voice** or **text** and automatically generates an overall **star rating out of 5** (`1.0` to `5.0`) using **VADER** sentiment analysis (`vaderSentiment`).
 
